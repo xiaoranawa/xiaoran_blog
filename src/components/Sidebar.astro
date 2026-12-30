@@ -320,6 +320,31 @@ const themes = [
     color: var(--c-text);
   }
 
+  /* 左下角留出小人的位置，矮屏上也别让它挡住导航。 */
+  @media (min-width: 960px) and (max-width: 1700px) and (min-height: 700px) {
+    .profile-avatar {
+      width: min(100%, 100dvh - 600px);
+      margin-inline: auto;
+    }
+
+    .side-foot {
+      padding-inline: max(14px, 66px - var(--gutter)) 12px;
+    }
+
+    .side-foot .badges a {
+      min-width: 144px;
+      max-width: 100%;
+    }
+
+    .side-foot .badges img {
+      object-fit: contain;
+    }
+
+    .theme-toggle button {
+      padding-inline: 14px;
+    }
+  }
+
   /* 徽章在电脑上放侧栏底部，手机上底部收起来了，就在抽屉菜单里再放一份 */
   .side-nav .drawer-badges {
     display: none;

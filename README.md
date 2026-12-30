@@ -11,12 +11,11 @@
 | `npm run build` | 构建到 `dist/` |
 | `npm run preview` | 预览构建结果 |
 | `npm run new 标题 [网址名]` | 新建一篇文章，自动填好标题和时间 |
-| `npm run memo 内容` | 发一条闲言，自动填好时间 |
 
 ## 写东西
 
 - **文章**：`src/content/posts/*.md`，frontmatter 写 `title`、`date`，可选 `description`、`cover`、`slug`、`updated`、`draft`。没有分类和标签。用 `npm run new 标题 网址名` 生成会自动填好标题和时间，网址名不写时英文标题会转成网址名，中文标题就用当前时间。
-- **闲言**：`src/data/memos.yaml`，一条一项，`content` 支持 Markdown，加 `draft: true` 只在本地显示。短的用 `npm run memo 内容` 直接发，会自动接在文件末尾。每页条数在 `src/config.ts` 的 `site.memosPerPage`。- **友链**：`src/data/friends.ts`。
+- **友链**：`src/data/friends.ts`。
 - **关于**：`src/pages/about.md`。
 
 ## 改配置
@@ -46,6 +45,7 @@
 - 评论：Giscus，每篇文章底下，访客用 GitHub 登录就能评论，跟着网站深浅色变
 - 朋友圈：汇总订阅博客的最新文章（钓鱼随机抽一篇、鱼塘卡片、再来亿点）。数据来自 `rss-server` 文件夹里的 Go 服务，部署方法见那里的 README；订阅列表在它的 `config.json`，默认是空的
 - Cookie 提示：左下角，点过「知道了」就不再出现
+- 电脑端左下角的 Minecraft 小人会转头看向鼠标，指向身体可以看披风。构建时按 `src/config.ts` 里的 `minecraft.uuid` 查询官方贴图地址，换装后重新构建即可同步。开启「减少动态效果」时小人保持静止。
 - 左侧栏底部徽章：萌备「异次元之旅」动图（配色在 `badges.travel.color` 改）和无聊湾，手机上在左上角菜单里
 - 背景：随机图 API，带一点模糊，超大的图会先缩小再显示；面板是实色，颜色跟着背景图的主色调变
 - 左侧大头像卡片：鼠标移上去点进关于页；右栏最下面有一张装饰图（`site.sticker`）

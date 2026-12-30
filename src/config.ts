@@ -14,7 +14,6 @@ export const site = {
   // 建站日期，用于「建站天数」和页脚年份
   since: '2026-10-27',
   postsPerPage: 8,
-  memosPerPage: 10,
 };
 
 export const nav = [
@@ -22,9 +21,18 @@ export const nav = [
   { text: '归档', href: '/archives/', icon: 'archive' },
   { text: '友链', href: '/friends/', icon: 'link' },
   { text: '朋友圈', href: '/circle/', icon: 'users-group' },
-  { text: '闲言', href: '/memos/', icon: 'bubble-text' },
   { text: '关于', href: '/about/', icon: 'user' },
 ];
+
+// 左下角的小人。构建时按 UUID 查询，Mojang 暂时不可用时用下面的贴图。
+export const minecraft = {
+  uuid: '1f18e4c712e1419ba7db6bf21461691c', // XiaoRanTwT
+  fallback: {
+    skin: 'https://textures.minecraft.net/texture/dd8fe1c3ccc5997dcf699c5e84b39615d1f0e5c0882ea31043a19f3571901683',
+    cape: 'https://textures.minecraft.net/texture/afd553b39358a24edfe3b8a9a939fa5fa4faa4d9a9c3d6af8eafb377fa05c2bb',
+    slim: false,
+  },
+};
 
 // 侧栏底部的小图标
 export const sidebarLinks = [

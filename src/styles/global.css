@@ -5,6 +5,9 @@
 
   --radius: 12px;
   --gap: 16px;
+  --layout-max: 1560px;
+  --gutter: max(0px, (100vw - var(--layout-max)) / 2);
+  --player-width: clamp(90px, var(--gutter) + 10px, min(7vw, 150px));
   --sidebar-w: clamp(230px, 17vw, 270px);
   --aside-w: clamp(260px, 20vw, 300px);
   --blur: saturate(160%) blur(14px);
@@ -171,7 +174,7 @@ p {
 .layout {
   flex: 1;
   width: 100%;
-  max-width: 1560px;
+  max-width: var(--layout-max);
   margin: 0 auto;
   padding: var(--gap);
   display: grid;
@@ -269,6 +272,13 @@ p {
   /* 装饰图只在三栏时显示，窄屏不占地方 */
   .aside-sticker {
     display: none;
+  }
+}
+
+/* 窗口太矮，导航占满整栏时，把小人留在页面外侧。 */
+@media (min-width: 960px) and (max-height: 699px) {
+  .layout {
+    padding-left: max(var(--gap), 84px - var(--gutter));
   }
 }
 

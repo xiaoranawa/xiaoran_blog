@@ -1,0 +1,137 @@
+---
+import { minecraftTextures } from '../utils/minecraft';
+
+const { skin, cape, slim } = await minecraftTextures;
+---
+
+<canvas
+  id="mc-player"
+  transition:persist
+  aria-hidden="true"
+  width="300"
+  height="400"
+  data-skin={skin}
+  data-cape={cape}
+  data-slim={String(slim)}
+></canvas>
+
+<style>
+  #mc-player {
+    position: fixed;
+    left: 6px;
+    bottom: 14px;
+    z-index: 3;
+    width: var(--player-width);
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 3px 3px rgb(25 22 44 / 0.16));
+  }
+
+  @media (max-width: 959px) {
+    #mc-player {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { loadTexture, renderPlayer, type Pose } from '../scripts/minecraft';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#mc-player')!;
+  const desktop = matchMedia('(min-width: 960px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const rest: Pose = { neck: -0.44, pitch: 0.08, body: 0.78, cape: 0.68 };
+  const showCape: Pose = { neck: -0.16, pitch: 0, body: Math.PI - 0.16, cape: 0.24 };
+
+  async function start() {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    const { skin, cape, slim } = canvas.dataset;
+    const capeReady = cape ? loadTexture(cape).catch(() => undefined) : undefined;
+    const outfit = await loadTexture(skin!).catch(() => undefined);
+    if (!outfit) return;
+
+    const pose = { ...rest };
+    let cloak: typeof outfit | undefined;
+    const draw = () => renderPlayer(ctx, outfit, cloak, slim === 'true', pose);
+    draw();
+    capeReady?.then((texture) => {
+      cloak = texture;
+      draw();
+    });
+
+    // 脖子只做小幅调整，大转身由身体带动。
+    let target = rest;
+    let frame = 0;
+    let last = 0;
+    function animate(now: number) {
+      const dt = Math.max(0, Math.min(50, now - last));
+      last = now;
+      let moving = false;
+      for (const key of Object.keys(pose) as (keyof Pose)[]) {
+        const diff = target[key] - pose[key];
+        if (Math.abs(diff) < 0.002 || reduced.matches || !desktop.matches) {
+          pose[key] = target[key];
+          continue;
+        }
+        const delay = key === 'cape' ? 170 : key === 'body' ? 120 : 80;
+        const step = diff * (1 - Math.exp(-dt / delay));
+        const limit = 0.007 * dt;
+        pose[key] += Math.max(-limit, Math.min(limit, step));
+        moving = true;
+      }
+      draw();
+      frame = moving ? requestAnimationFrame(animate) : 0;
+    }
+
+    function follow(next: Pose) {
+      target = next;
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(animate);
+      }
+    }
+    let hoverTimer = 0;
+    function cancelHover() {
+      clearTimeout(hoverTimer);
+      hoverTimer = 0;
+    }
+    function reset() {
+      cancelHover();
+      follow(rest);
+    }
+    window.addEventListener('pointermove', (event) => {
+      if (!desktop.matches || reduced.matches || event.pointerType === 'touch') return;
+      const box = canvas.getBoundingClientRect();
+      const x = event.clientX - box.left - box.width / 2;
+      const height = (event.clientY - box.top) / box.height;
+      const y = (height - 0.2) * box.height;
+
+      // 在胸腹上停一会才展示披风；转身后放宽边界，避免轻微移动时反复转身。
+      const margin = target === showCape ? 0.05 : 0;
+      if (cloak && Math.abs(x) < box.width * (0.18 + margin) && height > 0.37 - margin && height < 0.62 + margin) {
+        if (!hoverTimer) hoverTimer = window.setTimeout(() => follow(showCape), 180);
+        return;
+      }
+      cancelHover();
+      const distance = box.width * 1.15;
+      const turn = Math.atan2(x, distance + Math.abs(y) * 0.4) * 0.64;
+      const body = 0.46 + turn * 0.45;
+      follow({
+        neck: turn - body,
+        pitch: -Math.atan2(y, distance + Math.abs(x) * 0.36) * 0.31,
+        body,
+        cape: 0.5 + turn * 0.27,
+      });
+    }, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    desktop.addEventListener('change', reset);
+    reduced.addEventListener('change', reset);
+  }
+
+  if (desktop.matches) start();
+  else desktop.addEventListener('change', start, { once: true });
+</script>

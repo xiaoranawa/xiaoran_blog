@@ -8,10 +8,6 @@ export function ymd(d: Date, sep = '-') {
   return [d.getUTCFullYear(), pad(d.getUTCMonth() + 1), pad(d.getUTCDate())].join(sep);
 }
 
-export function hm(d: Date) {
-  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-}
-
 export function monthKey(d: Date) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 }
